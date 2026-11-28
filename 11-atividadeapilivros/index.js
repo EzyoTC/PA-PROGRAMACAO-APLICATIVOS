@@ -55,7 +55,7 @@ sequelize.sync()
     .then(() => {
         console.log('Banco de dados conectado com sucesso.')
         api.listen(port, () => {
-            console.log(`Servidor executando na porta ${port}`)
+            console.log(`Servidor rodando em http://localhost:${port}`)
         })
     })
     .catch((erro) => {
