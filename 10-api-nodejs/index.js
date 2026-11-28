@@ -1,48 +1,63 @@
-//importações
-const express = require('express');
-const cors = require('cors');
-const { Sequelize, DataTypes } = require('sequelize');
+// importações.
+const express = require('express')
+const cors = require('cors')
+const { Sequelize, DataTypes } = require('sequelize')
 
-//configuração do banco de dado
+// Configuração do banco de dados.
 const sequelize = new Sequelize('db_projeto', 'root', '', {
     host: 'localhost',
-    dialect: 'mysql'
-});
+    dialect:  'mysql'
+})
 
-//caracteristicas da tabela no banco de dados
+// Característica da tabela no banco de dados.
 const Cliente = sequelize.define('Cliente', {
     nome: { type: DataTypes.STRING, allowNull: false },
     email: { type: DataTypes.STRING, allowNull: false },
     telefone: { type: DataTypes.STRING, allowNull: false }
-});
+})
 
+// Configurações da API.
+const api = express()
+api.use(cors())
+api.use(express.json())
 
-// Configurações da API foda
+const port = 5000
 
-const api = express();
-api.use(cors());
-api.use(express.json());
-const port = 3001;
-
-//rota para criar um novo cliente
-api.post('clientes', async (res, req) => {
+// Cadastrar um novo cliente.
+api.post('/clientes', async (req, res) => {
     try {
+        //virão do bruno
         const { nome, email, telefone } = req.body
+
+        //salvando tabela no banco
         const novoCliente = await Cliente.create({ nome, email, telefone })
-        res.status(201).json({ 
-            mensagem: "Cliente criado com sucesso",
-        cliente: novoCliente
+        //resposta da API
+        res.status(201).json({
+            mensagem: 'Cliente cadastrado com sucesso!',
+            cliente: novoCliente
         })
-    } catch (error) {
-        res.status(500).json({mensagem: "Erro ao buscar os clientes!"})
+    } catch (erro) {
+        res.status(400).json({ mensagem: 'Erro ao cadastrar o novo cliente.' })
     }
 })
 
-//iniciando o servidor e conectando ao banco de dados.
+// Buscar todos os clientes no banco de dados.
+api.get('/clientes', async (req, res) => {
+    try {
+        const todosOsClientes = await Cliente.findAll()
+        res.json(todosOsClientes)
+    } catch (erro) {
+        res.status(500).json({ mensagem: 'Erro ao buscar os clientes!' })
+    }
+})
 
+// Iniciando o servidor e conectando ao banco de dados.
 sequelize.sync().then(() => {
     api.listen(port, () => {
         console.log(`Servidor rodando em http://localhost:${port}`)
-        console.log('Banco de dados conectado')
+        console.log('Banco de dados conectado.')
     })
+}).catch(erro => {
+    console.log('Erro ao conectar ao banco de dados.')
+    console.log('Encontre o erro aqui: ', erro)
 })
